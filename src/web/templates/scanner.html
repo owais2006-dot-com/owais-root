@@ -1,0 +1,276 @@
+<!-- web/templates/scanner.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WiFi Scanner - OWAIS-ROOT</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/dark.css" id="theme-style">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-wifi"></i>
+            <span>OWAIS-ROOT</span>
+            <small class="version">v1.0.0</small>
+        </div>
+        <div class="nav-menu">
+            <a href="/" class="nav-link"><i class="fas fa-home"></i> Home</a>
+            <a href="/dashboard" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="/adapters" class="nav-link"><i class="fas fa-network-wired"></i> Adapters</a>
+            <a href="/scanner" class="nav-link active"><i class="fas fa-search"></i> Scanner</a>
+            <a href="/monitor" class="nav-link"><i class="fas fa-eye"></i> Monitor</a>
+            <a href="/handshake" class="nav-link"><i class="fas fa-handshake"></i> Handshake</a>
+            <a href="/cracking" class="nav-link"><i class="fas fa-hammer"></i> Cracking</a>
+            <a href="/attacks" class="nav-link"><i class="fas fa-bolt"></i> Attacks</a>
+            <a href="/pentesting" class="nav-link"><i class="fas fa-shield-alt"></i> Pentesting</a>
+            <a href="/system" class="nav-link"><i class="fas fa-cog"></i> System</a>
+        </div>
+        <div class="nav-actions">
+            <button id="theme-toggle" class="btn btn-icon" title="Toggle theme">
+                <i class="fas fa-moon"></i>
+            </button>
+            <div class="connection-status">
+                <span id="connection-status" class="status offline">
+                    <i class="fas fa-circle"></i> Offline
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="dashboard-header">
+            <h1><i class="fas fa-search"></i> WiFi Scanner</h1>
+            <p class="subtitle">Discover and analyze wireless networks</p>
+        </div>
+
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            <strong>Tip:</strong> Use monitor mode for better scanning results. Passive scanning avoids detection.
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Scanner Controls -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-cogs"></i> Scanner Controls</h3>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label class="form-label">Adapter</label>
+                        <select class="form-control" id="scanner-adapter">
+                            <option value="">Loading adapters...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Scan Type</label>
+                        <select class="form-control" id="scan-type">
+                            <option value="active">Active Scan</option>
+                            <option value="passive">Passive Scan</option>
+                            <option value="live">Live Scan</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Duration (seconds)</label>
+                        <input type="number" class="form-control" id="scan-duration" value="10" min="5" max="300">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Channels</label>
+                        <select class="form-control" id="scan-channels" multiple>
+                            <option value="all" selected>All Channels</option>
+                            <option value="1,6,11">2.4GHz Common (1,6,11)</option>
+                            <option value="36,40,44,48">5GHz Lower (36-48)</option>
+                            <option value="149,153,157,161">5GHz Upper (149-161)</option>
+                        </select>
+                        <small class="text-muted">Hold Ctrl to select multiple channels</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Band</label>
+                        <select class="form-control" id="scan-band">
+                            <option value="all">All Bands</option>
+                            <option value="2.4">2.4GHz Only</option>
+                            <option value="5">5GHz Only</option>
+                            <option value="6">6GHz Only</option>
+                        </select>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary flex-fill" id="start-scan-btn" onclick="startScan()">
+                            <i class="fas fa-play"></i> Start Scan
+                        </button>
+                        <button class="btn btn-danger flex-fill" id="stop-scan-btn" onclick="stopScan()" disabled>
+                            <i class="fas fa-stop"></i> Stop Scan
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scan Progress -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-chart-line"></i> Scan Progress</h3>
+                </div>
+                <div class="card-body">
+                    <div id="scan-progress">
+                        <p class="text-center text-muted">No scan in progress</p>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" id="scan-progress-bar" style="width: 0%"></div>
+                        </div>
+                        <div class="d-flex justify-content-between mt-2">
+                            <span id="scan-status">Idle</span>
+                            <span id="scan-time">0s / 0s</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-grid mt-3">
+                        <div class="stat-item">
+                            <div class="stat-label">Networks</div>
+                            <div class="stat-value" id="networks-count">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Clients</div>
+                            <div class="stat-value" id="clients-count">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Packets</div>
+                            <div class="stat-value" id="packets-count">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Networks Table -->
+            <div class="card" style="grid-column: span 2;">
+                <div class="card-header">
+                    <h3><i class="fas fa-wifi"></i> Discovered Networks</h3>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-secondary" onclick="exportNetworks()">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                        <button class="btn btn-sm btn-secondary" onclick="clearNetworks()">
+                            <i class="fas fa-trash"></i> Clear
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive" style="max-height: 500px;">
+                        <table class="data-table" id="networks-table">
+                            <thead>
+                                <tr>
+                                    <th>SSID</th>
+                                    <th>BSSID</th>
+                                    <th>Channel</th>
+                                    <th>Signal</th>
+                                    <th>Security</th>
+                                    <th>Encryption</th>
+                                    <th>WPS</th>
+                                    <th>Clients</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="networks-list">
+                                <!-- Networks will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Options -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-filter"></i> Filter Networks</h3>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label class="form-label">SSID Contains</label>
+                        <input type="text" class="form-control" id="filter-ssid" placeholder="Search SSID...">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Security</label>
+                        <select class="form-control" id="filter-security">
+                            <option value="all">All</option>
+                            <option value="open">Open</option>
+                            <option value="wep">WEP</option>
+                            <option value="wpa">WPA</option>
+                            <option value="wpa2">WPA2</option>
+                            <option value="wpa3">WPA3</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Min Signal (dBm)</label>
+                        <input type="range" class="form-control-range" id="filter-signal" min="-100" max="-30" value="-90">
+                        <div class="d-flex justify-content-between">
+                            <span>-100</span>
+                            <span id="signal-value">-90</span>
+                            <span>-30</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-check-label">
+                            <input type="checkbox" class="form-check-input" id="filter-wps">
+                            Only WPS Enabled
+                        </label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-check-label">
+                            <input type="checkbox" class="form-check-input" id="filter-clients">
+                            Only with Clients
+                        </label>
+                    </div>
+                    
+                    <button class="btn btn-primary btn-block" onclick="applyFilters()">
+                        <i class="fas fa-filter"></i> Apply Filters
+                    </button>
+                </div>
+            </div>
+
+            <!-- Network Details -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-info-circle"></i> Network Details</h3>
+                </div>
+                <div class="card-body">
+                    <div id="network-details">
+                        <p class="text-center text-muted">Select a network to view details</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>OWAIS-ROOT WiFi Pentesting Framework v1.0.0 - Educational Purposes Only</p>
+            <p class="text-muted">
+                <i class="fas fa-exclamation-triangle"></i>
+                Use only on networks you own or have explicit permission to test.
+                Unauthorized access is illegal.
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.5.0/socket.io.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="/static/js/ui.js"></script>
+    <script src="/static/js/socket.js"></script>
+    <script src="/static/js/scanner.js"></script>
+</body>
+</html>

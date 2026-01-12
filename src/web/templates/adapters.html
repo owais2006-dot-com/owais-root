@@ -1,0 +1,214 @@
+<!-- web/templates/adapters.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adapters - OWAIS-ROOT</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/dark.css" id="theme-style">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-wifi"></i>
+            <span>OWAIS-ROOT</span>
+            <small class="version">v1.0.0</small>
+        </div>
+        <div class="nav-menu">
+            <a href="/" class="nav-link"><i class="fas fa-home"></i> Home</a>
+            <a href="/dashboard" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="/adapters" class="nav-link active"><i class="fas fa-network-wired"></i> Adapters</a>
+            <a href="/scanner" class="nav-link"><i class="fas fa-search"></i> Scanner</a>
+            <a href="/monitor" class="nav-link"><i class="fas fa-eye"></i> Monitor</a>
+            <a href="/handshake" class="nav-link"><i class="fas fa-handshake"></i> Handshake</a>
+            <a href="/cracking" class="nav-link"><i class="fas fa-hammer"></i> Cracking</a>
+            <a href="/attacks" class="nav-link"><i class="fas fa-bolt"></i> Attacks</a>
+            <a href="/pentesting" class="nav-link"><i class="fas fa-shield-alt"></i> Pentesting</a>
+            <a href="/system" class="nav-link"><i class="fas fa-cog"></i> System</a>
+        </div>
+        <div class="nav-actions">
+            <button id="theme-toggle" class="btn btn-icon" title="Toggle theme">
+                <i class="fas fa-moon"></i>
+            </button>
+            <div class="connection-status">
+                <span id="connection-status" class="status offline">
+                    <i class="fas fa-circle"></i> Offline
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="dashboard-header">
+            <h1><i class="fas fa-network-wired"></i> Network Adapters</h1>
+            <p class="subtitle">Manage wireless interfaces and capabilities</p>
+        </div>
+
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong>Important:</strong> Adapter management requires root privileges. Make sure to run with sudo.
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Available Adapters -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-list"></i> Available Adapters</h3>
+                    <button class="btn btn-sm btn-success" onclick="refreshAdapters()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="data-table" id="adapters-table">
+                            <thead>
+                                <tr>
+                                    <th>Interface</th>
+                                    <th>Driver</th>
+                                    <th>Chipset</th>
+                                    <th>MAC</th>
+                                    <th>Mode</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adapters-list">
+                                <tr>
+                                    <td colspan="7" class="text-center">Loading adapters...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Adapter Details -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-info-circle"></i> Adapter Details</h3>
+                </div>
+                <div class="card-body">
+                    <div id="adapter-details">
+                        <p class="text-center text-muted">Select an adapter to view details</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Adapter Control -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-sliders-h"></i> Adapter Control</h3>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label class="form-label">Select Adapter</label>
+                        <select class="form-control" id="selected-adapter">
+                            <option value="">-- Select Adapter --</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Mode</label>
+                        <select class="form-control" id="adapter-mode">
+                            <option value="managed">Managed Mode</option>
+                            <option value="monitor">Monitor Mode</option>
+                            <option value="ap">Access Point</option>
+                            <option value="adhoc">Ad-Hoc</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Channel</label>
+                        <select class="form-control" id="adapter-channel">
+                            <option value="">Auto</option>
+                            <option value="1">Channel 1 (2.412 GHz)</option>
+                            <option value="6">Channel 6 (2.437 GHz)</option>
+                            <option value="11">Channel 11 (2.462 GHz)</option>
+                            <option value="36">Channel 36 (5.18 GHz)</option>
+                            <option value="40">Channel 40 (5.20 GHz)</option>
+                            <option value="44">Channel 44 (5.22 GHz)</option>
+                            <option value="48">Channel 48 (5.24 GHz)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">TX Power (dBm)</label>
+                        <select class="form-control" id="adapter-txpower">
+                            <option value="">Auto</option>
+                            <option value="1">1 dBm</option>
+                            <option value="10">10 dBm</option>
+                            <option value="20">20 dBm</option>
+                            <option value="30">30 dBm</option>
+                        </select>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary flex-fill" onclick="applyAdapterSettings()">
+                            <i class="fas fa-check"></i> Apply Settings
+                        </button>
+                        <button class="btn btn-secondary flex-fill" onclick="resetAdapter()">
+                            <i class="fas fa-undo"></i> Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Adapter Capabilities -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-tasks"></i> Capabilities</h3>
+                </div>
+                <div class="card-body">
+                    <div id="capabilities-list">
+                        <p class="text-center text-muted">Adapter capabilities will appear here</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                </div>
+                <div class="card-body">
+                    <div class="quick-actions-grid">
+                        <button class="btn btn-primary" onclick="enableMonitorMode()">
+                            <i class="fas fa-eye"></i> Enable Monitor
+                        </button>
+                        <button class="btn btn-success" onclick="disableMonitorMode()">
+                            <i class="fas fa-eye-slash"></i> Disable Monitor
+                        </button>
+                        <button class="btn btn-warning" onclick="restartNetworkManager()">
+                            <i class="fas fa-redo"></i> Restart Network
+                        </button>
+                        <button class="btn btn-danger" onclick="restartAdapter()">
+                            <i class="fas fa-power-off"></i> Restart Adapter
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>OWAIS-ROOT WiFi Pentesting Framework v1.0.0 - Educational Purposes Only</p>
+            <p class="text-muted">
+                <i class="fas fa-exclamation-triangle"></i>
+                Use only on networks you own or have explicit permission to test.
+                Unauthorized access is illegal.
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.5.0/socket.io.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script src="/static/js/ui.js"></script>
+    <script src="/static/js/socket.js"></script>
+    <script src="/static/js/adapters.js"></script>
+</body>
+</html>

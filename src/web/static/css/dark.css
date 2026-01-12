@@ -1,0 +1,119 @@
+/* Dark Theme - OWAIS-ROOT WiFi Pentesting Framework */
+:root {
+    /* Colors */
+    --primary-color: #5a86e2;
+    --primary-dark: #4a76d2;
+    --secondary-color: #6c757d;
+    --success-color: #28a745;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --info-color: #17a2b8;
+    --light-color: #2d2d2d;
+    --dark-color: #1a1a1a;
+    
+    /* Backgrounds */
+    --body-bg: #121212;
+    --card-bg: #1e1e1e;
+    --nav-bg: #1a1a1a;
+    --footer-bg: #1a1a1a;
+    
+    /* Text */
+    --text-color: #e0e0e0;
+    --text-muted: #8a8a8a;
+    --text-light: #ffffff;
+    
+    /* Borders */
+    --border-color: #2d2d2d;
+    --border-radius: 8px;
+    
+    /* Shadows */
+    --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.5);
+}
+
+/* Update specific components for dark theme */
+.card {
+    background-color: var(--card-bg);
+    border-color: var(--border-color);
+}
+
+.card-header {
+    background-color: rgba(255, 255, 255, 0.02);
+}
+
+.navbar {
+    background-color: var(--nav-bg);
+    border-bottom-color: var(--border-color);
+}
+
+.nav-link:hover {
+    background-color: rgba(var(--primary-color-rgb), 0.15);
+}
+
+.activity-item,
+.operation-item {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.form-control {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: var(--border-color);
+    color: var(--text-color);
+}
+
+.form-control:focus {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: var(--primary-color);
+}
+
+.data-table th {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.data-table tr:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.console-output {
+    background-color: #0d1117;
+}
+
+.alert-warning {
+    background-color: rgba(255, 193, 7, 0.15);
+    color: #ffd166;
+}
+
+.alert-success {
+    background-color: rgba(40, 167, 69, 0.15);
+    color: #8ac926;
+}
+
+.alert-danger {
+    background-color: rgba(220, 53, 69, 0.15);
+    color: #ff6b6b;
+}
+
+.alert-info {
+    background-color: rgba(23, 162, 184, 0.15);
+    color: #4ecdc4;
+}
+
+.stat-icon {
+    background-color: rgba(90, 134, 226, 0.15);
+}
+
+.progress-bar {
+    background-color: var(--primary-color);
+}
+
+.stat-progress {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Toastr adjustments for dark theme */
+.toast {
+    background-color: var(--card-bg) !important;
+    color: var(--text-color) !important;
+    border: 1px solid var(--border-color) !important;
+}

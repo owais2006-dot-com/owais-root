@@ -1,0 +1,12 @@
+ERROR: Processing dictionary file dictionaries/rockyou.txt (Success)
+ERROR: Processing dictionary file dictionaries/rockyou.txt (Success)
+Reading packets, please wait...
+Opening handshake.pcap
+[0KRead 646 packets.
+
+0 potential targets
+
+No matching network found - check your bssid.
+
+
+Quitting aircrack-ng...

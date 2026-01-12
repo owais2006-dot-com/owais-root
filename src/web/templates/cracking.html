@@ -1,0 +1,338 @@
+<!-- web/templates/cracking.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Cracking - OWAIS-ROOT</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/dark.css" id="theme-style">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-wifi"></i>
+            <span>OWAIS-ROOT</span>
+            <small class="version">v1.0.0</small>
+        </div>
+        <div class="nav-menu">
+            <a href="/" class="nav-link"><i class="fas fa-home"></i> Home</a>
+            <a href="/dashboard" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="/adapters" class="nav-link"><i class="fas fa-network-wired"></i> Adapters</a>
+            <a href="/scanner" class="nav-link"><i class="fas fa-search"></i> Scanner</a>
+            <a href="/monitor" class="nav-link"><i class="fas fa-eye"></i> Monitor</a>
+            <a href="/handshake" class="nav-link"><i class="fas fa-handshake"></i> Handshake</a>
+            <a href="/cracking" class="nav-link active"><i class="fas fa-hammer"></i> Cracking</a>
+            <a href="/attacks" class="nav-link"><i class="fas fa-bolt"></i> Attacks</a>
+            <a href="/pentesting" class="nav-link"><i class="fas fa-shield-alt"></i> Pentesting</a>
+            <a href="/system" class="nav-link"><i class="fas fa-cog"></i> System</a>
+        </div>
+        <div class="nav-actions">
+            <button id="theme-toggle" class="btn btn-icon" title="Toggle theme">
+                <i class="fas fa-moon"></i>
+            </button>
+            <div class="connection-status">
+                <span id="connection-status" class="status offline">
+                    <i class="fas fa-circle"></i> Offline
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="dashboard-header">
+            <h1><i class="fas fa-hammer"></i> Password Cracking</h1>
+            <p class="subtitle">Offline password recovery from captured handshakes</p>
+        </div>
+
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            <strong>Tip:</strong> Use GPU acceleration for faster cracking. Make sure you have proper drivers installed.
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Handshake Selection -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-file-import"></i> Handshake Selection</h3>
+                    <button class="btn btn-sm btn-secondary" onclick="refreshHandshakes()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label class="form-label">Select Handshake</label>
+                        <select class="form-control" id="crack-handshake">
+                            <option value="">Loading handshakes...</option>
+                        </select>
+                    </div>
+                    
+                    <div id="handshake-info" class="mt-3 p-3 bg-light rounded">
+                        <p class="text-center text-muted">Select a handshake to view details</p>
+                    </div>
+                    
+                    <div class="form-group mt-3">
+                        <label class="form-label">Or Upload Handshake</label>
+                        <input type="file" class="form-control" id="handshake-upload" accept=".pcap,.cap,.hccapx">
+                        <button class="btn btn-secondary btn-sm mt-2" onclick="uploadHandshake()">
+                            <i class="fas fa-upload"></i> Upload
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attack Configuration -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-cogs"></i> Attack Configuration</h3>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label class="form-label">Attack Type</label>
+                        <select class="form-control" id="attack-type">
+                            <option value="dictionary">Dictionary Attack</option>
+                            <option value="bruteforce">Brute Force</option>
+                            <option value="mask">Mask Attack</option>
+                            <option value="hybrid">Hybrid Attack</option>
+                            <option value="combinator">Combinator Attack</option>
+                            <option value="rule">Rule-based Attack</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Wordlist</label>
+                        <select class="form-control" id="crack-wordlist">
+                            <option value="">Loading wordlists...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Rules File</label>
+                        <select class="form-control" id="rules-file">
+                            <option value="">None</option>
+                            <option value="best64">Best64 Rules</option>
+                            <option value="rockyou">RockYou Rules</option>
+                            <option value="generated">Generated Rules</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group" id="mask-group" style="display: none;">
+                        <label class="form-label">Mask Pattern</label>
+                        <input type="text" class="form-control" id="mask-pattern" placeholder="?l?l?l?l?d?d?d">
+                        <small class="text-muted">Example: ?l?l?l?l?d?d?d (4 letters + 3 digits)</small>
+                    </div>
+                    
+                    <div class="form-group" id="bruteforce-group" style="display: none;">
+                        <label class="form-label">Character Set</label>
+                        <input type="text" class="form-control" id="charset" value="?l?u?d?s">
+                        <small class="text-muted">?l=lower, ?u=upper, ?d=digit, ?s=special</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Max Length</label>
+                        <input type="number" class="form-control" id="max-length" value="12" min="1" max="64">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cracking Controls -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-play-circle"></i> Cracking Controls</h3>
+                </div>
+                <div class="card-body">
+                    <div class="status-list mb-3">
+                        <div class="status-item">
+                            <span class="status-label">Status:</span>
+                            <span class="status-value" id="crack-status">Ready</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Progress:</span>
+                            <span class="status-value" id="crack-progress">0%</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Speed:</span>
+                            <span class="status-value" id="crack-speed">0 H/s</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Time:</span>
+                            <span class="status-value" id="crack-time">00:00:00</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Recovered:</span>
+                            <span class="status-value" id="crack-recovered">0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="progress mb-3">
+                        <div class="progress-bar" id="crack-progress-bar" style="width: 0%"></div>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-success flex-fill" id="start-crack-btn" onclick="startCracking()">
+                            <i class="fas fa-play"></i> Start Cracking
+                        </button>
+                        <button class="btn btn-danger flex-fill" id="stop-crack-btn" onclick="stopCracking()" disabled>
+                            <i class="fas fa-stop"></i> Stop Cracking
+                        </button>
+                    </div>
+                    
+                    <div class="d-flex gap-2 mt-2">
+                        <button class="btn btn-warning flex-fill" onclick="pauseCracking()">
+                            <i class="fas fa-pause"></i> Pause
+                        </button>
+                        <button class="btn btn-info flex-fill" onclick="resumeCracking()">
+                            <i class="fas fa-play"></i> Resume
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Display -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-list-alt"></i> Crack Results</h3>
+                    <button class="btn btn-sm btn-primary" onclick="exportResults()">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div id="crack-results" class="p-3">
+                        <p class="text-center text-muted">No results yet. Start cracking to see results here.</p>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <h5>Recent Cracks</h5>
+                        <div class="table-responsive" style="max-height: 200px;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>BSSID</th>
+                                        <th>SSID</th>
+                                        <th>Password</th>
+                                        <th>Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-cracks">
+                                    <tr>
+                                        <td colspan="4" class="text-center">No recent cracks</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wordlist Management -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-book"></i> Wordlist Management</h3>
+                    <button class="btn btn-sm btn-success" onclick="addWordlist()">
+                        <i class="fas fa-plus"></i> Add
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive" style="max-height: 300px;">
+                        <table class="data-table" id="wordlists-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Size</th>
+                                    <th>Entries</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="wordlists-list">
+                                <!-- Wordlists will be listed here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <h5>Generate Wordlist</h5>
+                        <div class="form-group">
+                            <input type="text" class="form-control" id="gen-pattern" placeholder="CompanyName2023">
+                        </div>
+                        <button class="btn btn-secondary btn-block" onclick="generateWordlist()">
+                            <i class="fas fa-magic"></i> Generate Variations
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Advanced Options -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-rocket"></i> Advanced Options</h3>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label class="form-label">Cracking Engine</label>
+                        <select class="form-control" id="cracking-engine">
+                            <option value="hashcat">Hashcat (GPU)</option>
+                            <option value="aircrack">Aircrack-ng (CPU)</option>
+                            <option value="john">John the Ripper</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">GPU Devices</label>
+                        <select class="form-control" id="gpu-devices" multiple>
+                            <option value="0">GPU 0</option>
+                            <option value="1">GPU 1</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Workload Profile</label>
+                        <select class="form-control" id="workload-profile">
+                            <option value="1">Low (Desktop)</option>
+                            <option value="2" selected>Medium (Balanced)</option>
+                            <option value="3">High (Performance)</option>
+                            <option value="4">Nightmare (Dedicated)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Optimization</label>
+                        <select class="form-control" id="optimization-level">
+                            <option value="0">None</option>
+                            <option value="1" selected>Basic</option>
+                            <option value="2">Advanced</option>
+                            <option value="3">Aggressive</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-check-label">
+                            <input type="checkbox" class="form-check-input" id="enable-benchmark">
+                            Run Benchmark First
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>OWAIS-ROOT WiFi Pentesting Framework v1.0.0 - Educational Purposes Only</p>
+            <p class="text-muted">
+                <i class="fas fa-exclamation-triangle"></i>
+                Use only on networks you own or have explicit permission to test.
+                Unauthorized access is illegal.
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.5.0/socket.io.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script src="/static/js/ui.js"></script>
+    <script src="/static/js/socket.js"></script>
+    <script src="/static/js/cracking.js"></script>
+</body>
+</html>

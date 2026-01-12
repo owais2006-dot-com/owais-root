@@ -1,0 +1,247 @@
+<!-- web/templates/dashboard.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - OWAIS-ROOT</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/dark.css" id="theme-style">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-wifi"></i>
+            <span>OWAIS-ROOT</span>
+            <small class="version">v1.0.0</small>
+        </div>
+        <div class="nav-menu">
+            <a href="/" class="nav-link"><i class="fas fa-home"></i> Home</a>
+            <a href="/dashboard" class="nav-link active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="/adapters" class="nav-link"><i class="fas fa-network-wired"></i> Adapters</a>
+            <a href="/scanner" class="nav-link"><i class="fas fa-search"></i> Scanner</a>
+            <a href="/monitor" class="nav-link"><i class="fas fa-eye"></i> Monitor</a>
+            <a href="/handshake" class="nav-link"><i class="fas fa-handshake"></i> Handshake</a>
+            <a href="/cracking" class="nav-link"><i class="fas fa-hammer"></i> Cracking</a>
+            <a href="/attacks" class="nav-link"><i class="fas fa-bolt"></i> Attacks</a>
+            <a href="/pentesting" class="nav-link"><i class="fas fa-shield-alt"></i> Pentesting</a>
+            <a href="/system" class="nav-link"><i class="fas fa-cog"></i> System</a>
+        </div>
+        <div class="nav-actions">
+            <button id="theme-toggle" class="btn btn-icon" title="Toggle theme">
+                <i class="fas fa-moon"></i>
+            </button>
+            <div class="connection-status">
+                <span id="connection-status" class="status offline">
+                    <i class="fas fa-circle"></i> Offline
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="dashboard-header">
+            <h1><i class="fas fa-tachometer-alt"></i> Dashboard</h1>
+            <p class="subtitle">Real-time monitoring and statistics</p>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- System Stats -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-server"></i> System Resources</h3>
+                </div>
+                <div class="card-body">
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-label">CPU Usage</div>
+                            <div class="stat-value" id="cpu-usage">0%</div>
+                            <div class="stat-progress">
+                                <div class="progress-bar" id="cpu-bar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Memory</div>
+                            <div class="stat-value" id="memory-usage">0%</div>
+                            <div class="stat-progress">
+                                <div class="progress-bar" id="memory-bar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Disk</div>
+                            <div class="stat-value" id="disk-usage">0%</div>
+                            <div class="stat-progress">
+                                <div class="progress-bar" id="disk-bar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Network</div>
+                            <div class="stat-value" id="network-activity">0 KB/s</div>
+                            <div class="stat-progress">
+                                <div class="progress-bar" id="network-bar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <canvas id="systemChart" height="100"></canvas>
+                </div>
+            </div>
+
+            <!-- Active Operations -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-play-circle"></i> Active Operations</h3>
+                </div>
+                <div class="card-body">
+                    <div class="operations-list" id="active-operations">
+                        <div class="operation-item">
+                            <i class="fas fa-info-circle text-info"></i>
+                            <div class="operation-content">
+                                <p>No active operations</p>
+                                <small class="text-muted">All systems idle</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <button class="btn btn-primary btn-sm" onclick="startQuickScan()">
+                            <i class="fas fa-search"></i> Quick Scan
+                        </button>
+                        <button class="btn btn-success btn-sm" onclick="checkAdapters()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Networks -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-wifi"></i> Recent Networks</h3>
+                    <button class="btn btn-sm" onclick="refreshNetworks()">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="data-table" id="networks-table">
+                            <thead>
+                                <tr>
+                                    <th>SSID</th>
+                                    <th>BSSID</th>
+                                    <th>Channel</th>
+                                    <th>Signal</th>
+                                    <th>Security</th>
+                                </tr>
+                            </thead>
+                            <tbody id="networks-list">
+                                <tr>
+                                    <td colspan="5" class="text-center">No networks found</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attack Statistics -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-bolt"></i> Attack Statistics</h3>
+                </div>
+                <div class="card-body">
+                    <canvas id="attackChart" height="200"></canvas>
+                    <div class="stats-grid mt-3">
+                        <div class="stat-item">
+                            <div class="stat-label">Successful</div>
+                            <div class="stat-value text-success" id="successful-attacks">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Failed</div>
+                            <div class="stat-value text-danger" id="failed-attacks">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Active</div>
+                            <div class="stat-value text-warning" id="active-attacks">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Total</div>
+                            <div class="stat-value" id="total-attacks">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Logs -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-clipboard-list"></i> Recent Logs</h3>
+                </div>
+                <div class="card-body">
+                    <div class="logs-list" id="recent-logs">
+                        <div class="log-item">
+                            <span class="log-time">[00:00:00]</span>
+                            <span class="log-level info">[INFO]</span>
+                            <span class="log-message">System initialized</span>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <button class="btn btn-secondary btn-sm" onclick="viewAllLogs()">
+                            <i class="fas fa-list"></i> View All Logs
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-rocket"></i> Quick Actions</h3>
+                </div>
+                <div class="card-body">
+                    <div class="quick-actions-grid">
+                        <button class="btn btn-primary" onclick="window.location.href='/scanner'">
+                            <i class="fas fa-search"></i> Scan
+                        </button>
+                        <button class="btn btn-success" onclick="window.location.href='/monitor'">
+                            <i class="fas fa-eye"></i> Monitor
+                        </button>
+                        <button class="btn btn-warning" onclick="window.location.href='/handshake'">
+                            <i class="fas fa-handshake"></i> Handshake
+                        </button>
+                        <button class="btn btn-danger" onclick="window.location.href='/attacks'">
+                            <i class="fas fa-bolt"></i> Attack
+                        </button>
+                        <button class="btn btn-info" onclick="window.location.href='/cracking'">
+                            <i class="fas fa-hammer"></i> Crack
+                        </button>
+                        <button class="btn btn-secondary" onclick="window.location.href='/pentesting'">
+                            <i class="fas fa-shield-alt"></i> Pentest
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.5.0/socket.io.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script src="/static/js/ui.js"></script>
+    <script src="/static/js/socket.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+    <script>
+        $(document).ready(function() {
+            connectSocket();
+            initializeDashboard();
+            
+            // Load initial data
+            loadDashboardData();
+            
+            // Auto-refresh every 30 seconds
+            setInterval(loadDashboardData, 30000);
+        });
+    </script>
+</body>
+</html>

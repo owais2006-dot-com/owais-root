@@ -1,0 +1,405 @@
+<!-- web/templates/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OWAIS-ROOT - WiFi Pentesting Framework</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/dark.css" id="theme-style">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-wifi"></i>
+            <span>OWAIS-ROOT</span>
+            <small class="version">v1.0.0</small>
+        </div>
+        <div class="nav-menu">
+            <a href="/" class="nav-link active"><i class="fas fa-home"></i> Home</a>
+            <a href="/dashboard" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="/adapters" class="nav-link"><i class="fas fa-network-wired"></i> Adapters</a>
+            <a href="/scanner" class="nav-link"><i class="fas fa-search"></i> Scanner</a>
+            <a href="/monitor" class="nav-link"><i class="fas fa-eye"></i> Monitor</a>
+            <a href="/handshake" class="nav-link"><i class="fas fa-handshake"></i> Handshake</a>
+            <a href="/cracking" class="nav-link"><i class="fas fa-hammer"></i> Cracking</a>
+            <a href="/attacks" class="nav-link"><i class="fas fa-bolt"></i> Attacks</a>
+            <a href="/pentesting" class="nav-link"><i class="fas fa-shield-alt"></i> Pentesting</a>
+            <a href="/system" class="nav-link"><i class="fas fa-cog"></i> System</a>
+        </div>
+        <div class="nav-actions">
+            <button id="theme-toggle" class="btn btn-icon" title="Toggle theme">
+                <i class="fas fa-moon"></i>
+            </button>
+            <button id="fullscreen-toggle" class="btn btn-icon" title="Fullscreen">
+                <i class="fas fa-expand"></i>
+            </button>
+            <div class="connection-status">
+                <span id="connection-status" class="status offline">
+                    <i class="fas fa-circle"></i> Offline
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="hero">
+            <h1><i class="fas fa-shield-alt"></i> OWAIS-ROOT</h1>
+            <h2>WiFi Pentesting Framework</h2>
+            <p class="tagline">Educational Purposes Only</p>
+            
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <strong>Legal Notice:</strong> This tool is for educational and authorized testing purposes only.
+                Unauthorized access to computer networks is illegal. Use only on networks you own or have explicit permission to test.
+            </div>
+            
+            <div class="quick-stats">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-network-wired"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="adapter-count">0</h3>
+                        <p>Adapters</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-wifi"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="network-count">0</h3>
+                        <p>Networks</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-fingerprint"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="handshake-count">0</h3>
+                        <p>Handshakes</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-unlock-alt"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="cracked-count">0</h3>
+                        <p>Cracked</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="attack-count">0</h3>
+                        <p>Active Attacks</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="cpu-usage">0%</h3>
+                        <p>CPU Usage</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-rocket"></i> Quick Start</h3>
+                </div>
+                <div class="card-body">
+                    <div class="quick-actions">
+                        <button class="btn btn-primary btn-block" onclick="window.location.href='/scanner'">
+                            <i class="fas fa-search"></i> Scan Networks
+                        </button>
+                        <button class="btn btn-success btn-block" onclick="window.location.href='/adapters'">
+                            <i class="fas fa-network-wired"></i> Manage Adapters
+                        </button>
+                        <button class="btn btn-warning btn-block" onclick="window.location.href='/handshake'">
+                            <i class="fas fa-handshake"></i> Capture Handshake
+                        </button>
+                        <button class="btn btn-danger btn-block" onclick="window.location.href='/attacks'">
+                            <i class="fas fa-bolt"></i> Launch Attack
+                        </button>
+                        <button class="btn btn-info btn-block" onclick="window.location.href='/pentesting'">
+                            <i class="fas fa-shield-alt"></i> Start Pentest
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-tachometer-alt"></i> System Status</h3>
+                </div>
+                <div class="card-body">
+                    <div class="status-list">
+                        <div class="status-item">
+                            <span class="status-label">System Uptime:</span>
+                            <span class="status-value" id="uptime">--</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Memory Usage:</span>
+                            <span class="status-value" id="memory-usage">--</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Disk Space:</span>
+                            <span class="status-value" id="disk-space">--</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Network Adapters:</span>
+                            <span class="status-value" id="network-adapters">--</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Monitor Mode:</span>
+                            <span class="status-value" id="monitor-status">--</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Database:</span>
+                            <span class="status-value" id="database-status">--</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary btn-block mt-3" onclick="refreshSystemStatus()">
+                        <i class="fas fa-sync-alt"></i> Refresh Status
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-history"></i> Recent Activity</h3>
+                </div>
+                <div class="card-body">
+                    <div class="activity-list" id="recent-activity">
+                        <div class="activity-item">
+                            <i class="fas fa-info-circle"></i>
+                            <div class="activity-content">
+                                <p>Waiting for activity...</p>
+                                <small class="text-muted">Just now</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-star"></i> Features</h3>
+                </div>
+                <div class="card-body">
+                    <div class="features-list">
+                        <div class="feature-item">
+                            <i class="fas fa-check-circle text-success"></i>
+                            <span>WiFi Scanning & Discovery</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check-circle text-success"></i>
+                            <span>Monitor Mode Management</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check-circle text-success"></i>
+                            <span>WPA/WPA2 Handshake Capture</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check-circle text-success"></i>
+                            <span>Password Cracking (GPU/CPU)</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check-circle text-success"></i>
+                            <span>PMKID Attack (WPA3/WPA2)</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check-circle text-success"></i>
+                            <span>Evil Twin Rogue AP</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check-circle text-success"></i>
+                            <span>WPS Pixie Dust & Brute Force</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check-circle text-success"></i>
+                            <span>KRACK Attack Simulation</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check-circle text-success"></i>
+                            <span>Deauthentication Attacks</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check-circle text-success"></i>
+                            <span>Beacon Flood & MAC Spoofing</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check-circle text-success"></i>
+                            <span>Network Pentesting Tools</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check-circle text-success"></i>
+                            <span>Real-time Web Interface</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h3><i class="fas fa-terminal"></i> System Console</h3>
+            </div>
+            <div class="card-body">
+                <div class="console-output" id="system-console">
+                    <div class="console-line">
+                        <span class="console-time">[00:00:00]</span>
+                        <span class="console-level">[INFO]</span>
+                        <span>OWAIS-ROOT Framework initialized</span>
+                    </div>
+                </div>
+                <div class="console-input">
+                    <input type="text" id="console-input" class="form-control" placeholder="Type command...">
+                    <button class="btn btn-primary" onclick="executeConsoleCommand()">
+                        <i class="fas fa-play"></i> Execute
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>OWAIS-ROOT WiFi Pentesting Framework v1.0.0 - Educational Purposes Only</p>
+            <p class="text-muted">
+                <i class="fas fa-exclamation-triangle"></i>
+                Use only on networks you own or have explicit permission to test.
+                Unauthorized access is illegal.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.5.0/socket.io.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script src="/static/js/ui.js"></script>
+    <script src="/static/js/socket.js"></script>
+    <script>
+        // Initialize on page load
+        $(document).ready(function() {
+            initializeDashboard();
+            connectSocket();
+            
+            // Auto-refresh every 10 seconds
+            setInterval(refreshSystemStatus, 10000);
+            setInterval(updateQuickStats, 5000);
+        });
+
+        function initializeDashboard() {
+            // Load initial data
+            refreshSystemStatus();
+            updateQuickStats();
+            
+            // Setup event listeners
+            $('#theme-toggle').click(toggleTheme);
+            $('#fullscreen-toggle').click(toggleFullscreen);
+            $('#console-input').keypress(function(e) {
+                if (e.which == 13) {
+                    executeConsoleCommand();
+                }
+            });
+        }
+
+        function refreshSystemStatus() {
+            $.ajax({
+                url: '/api/v1/system/status',
+                method: 'GET',
+                success: function(data) {
+                    updateSystemStatus(data);
+                },
+                error: function(xhr, status, error) {
+                    console.error('Failed to get system status:', error);
+                }
+            });
+        }
+
+        function updateSystemStatus(data) {
+            if (data.uptime) {
+                $('#uptime').text(data.uptime.formatted || '--');
+            }
+            if (data.memory) {
+                $('#memory-usage').text(data.memory.physical.percent + '%');
+            }
+            if (data.disk) {
+                $('#disk-space').text(data.disk.usage.current.percent + '%');
+            }
+            if (data.network) {
+                $('#network-adapters').text(data.network.interfaces.length);
+            }
+            // Update other status fields as needed
+        }
+
+        function updateQuickStats() {
+            // This would be updated via Socket.IO in real application
+            // For now, simulate some data
+            $.ajax({
+                url: '/api/v1/adapters',
+                method: 'GET',
+                success: function(data) {
+                    if (data.adapters) {
+                        $('#adapter-count').text(data.adapters.length);
+                    }
+                }
+            });
+            
+            // Other stats would be fetched from their respective endpoints
+        }
+
+        function executeConsoleCommand() {
+            const command = $('#console-input').val().trim();
+            if (!command) return;
+            
+            addConsoleOutput('user', command);
+            $('#console-input').val('');
+            
+            // Send command to server
+            $.ajax({
+                url: '/api/v1/system/command',
+                method: 'POST',
+                data: JSON.stringify({ command: command }),
+                contentType: 'application/json',
+                success: function(data) {
+                    addConsoleOutput('system', data.output || data.message);
+                },
+                error: function(xhr, status, error) {
+                    addConsoleOutput('error', 'Command failed: ' + error);
+                }
+            });
+        }
+
+        function addConsoleOutput(type, message) {
+            const console = $('#system-console');
+            const time = new Date().toLocaleTimeString();
+            const level = type === 'user' ? '[USER]' : type === 'error' ? '[ERROR]' : '[INFO]';
+            const className = type === 'user' ? 'console-user' : type === 'error' ? 'console-error' : 'console-info';
+            
+            console.append(`
+                <div class="console-line ${className}">
+                    <span class="console-time">[${time}]</span>
+                    <span class="console-level">${level}</span>
+                    <span>${message}</span>
+                </div>
+            `);
+            console.scrollTop(console[0].scrollHeight);
+        }
+    </script>
+</body>
+</html>

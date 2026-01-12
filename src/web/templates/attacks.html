@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OWAIS-ROOT | Advanced Attacks</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/dark.css">
+    <link rel="stylesheet" href="/static/css/attacks.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <h1><span class="red">OWAIS</span>-<span class="green">ROOT</span></h1>
+                <p class="subtitle">Advanced WiFi Attacks - REAL MODE</p>
+            </div>
+            <nav class="nav">
+                <a href="/dashboard">Dashboard</a>
+                <a href="/scanner">Scanner</a>
+                <a href="/handshake">Handshake</a>
+                <a href="/cracking">Cracking</a>
+                <a href="/attacks" class="active">Attacks</a>
+                <a href="/logs">Logs</a>
+            </nav>
+            <div class="status">
+                <span id="connection-status" class="status-offline">⚫ Offline</span>
+                <span id="mode-indicator" class="mode-real">REAL MODE</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="attacks-grid">
+                <!-- Attack Panel 1: Deauthentication -->
+                <div class="attack-panel">
+                    <h2 class="panel-title">🔄 Deauthentication Attack</h2>
+                    <div class="panel-content">
+                        <p>Disconnect clients from target network by sending deauth packets.</p>
+                        
+                        <div class="form-group">
+                            <label>Target Network:</label>
+                            <select id="deauth-network" class="form-control">
+                                <option value="">Select network...</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Adapter:</label>
+                            <select id="deauth-adapter" class="form-control">
+                                <option value="wlan0mon">wlan0mon</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Packets:</label>
+                                <input type="number" id="deauth-count" value="10" min="1" max="100" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label>Channel:</label>
+                                <input type="number" id="deauth-channel" value="6" min="1" max="14" class="form-control">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Client MAC (Optional):</label>
+                            <input type="text" id="deauth-client" placeholder="AA:BB:CC:DD:EE:FF" class="form-control">
+                        </div>
+                        
+                        <button id="start-deauth" class="btn-attack">Start Deauth Attack</button>
+                        <div id="deauth-progress" class="progress-container" style="display: none;">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="deauth-progress-fill"></div>
+                            </div>
+                            <span id="deauth-status">Initializing...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attack Panel 2: Beacon Flood -->
+                <div class="attack-panel">
+                    <h2 class="panel-title">📡 Beacon Flood</h2>
+                    <div class="panel-content">
+                        <p>Flood area with fake WiFi networks to hide real networks.</p>
+                        
+                        <div class="form-group">
+                            <label>Fake SSIDs (comma separated):</label>
+                            <textarea id="beacon-ssids" class="form-control" rows="3">Free_WiFi,Public_WiFi,Guest_WiFi,Starbucks_Free,Airport_Free,Hotel_Guest</textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Adapter:</label>
+                            <select id="beacon-adapter" class="form-control">
+                                <option value="wlan0mon">wlan0mon</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Frames:</label>
+                                <input type="number" id="beacon-count" value="100" min="10" max="1000" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label>Channel:</label>
+                                <input type="number" id="beacon-channel" value="6" min="1" max="14" class="form-control">
+                            </div>
+                        </div>
+                        
+                        <button id="start-beacon" class="btn-attack">Start Beacon Flood</button>
+                        <div id="beacon-progress" class="progress-container" style="display: none;">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="beacon-progress-fill"></div>
+                            </div>
+                            <span id="beacon-status">Initializing...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attack Panel 3: PMKID Capture -->
+                <div class="attack-panel">
+                    <h2 class="panel-title">🔑 PMKID Attack</h2>
+                    <div class="panel-content">
+                        <p>Capture PMKID hashes from WPA2/WPA3 networks without deauth.</p>
+                        
+                        <div class="form-group">
+                            <label>Target Network:</label>
+                            <select id="pmkid-network" class="form-control">
+                                <option value="">Select network...</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Adapter:</label>
+                            <select id="pmkid-adapter" class="form-control">
+                                <option value="wlan0mon">wlan0mon</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Channel:</label>
+                            <input type="number" id="pmkid-channel" value="6" min="1" max="14" class="form-control">
+                        </div>
+                        
+                        <div class="info-box">
+                            <p><strong>Note:</strong> Requires hcxdumptool. Install with: <code>sudo apt install hcxtools</code></p>
+                        </div>
+                        
+                        <button id="start-pmkid" class="btn-attack">Capture PMKID</button>
+                        <div id="pmkid-progress" class="progress-container" style="display: none;">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="pmkid-progress-fill"></div>
+                            </div>
+                            <span id="pmkid-status">Initializing...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attack Panel 4: Evil Twin -->
+                <div class="attack-panel">
+                    <h2 class="panel-title">👥 Evil Twin</h2>
+                    <div class="panel-content">
+                        <p>Create fake access point to capture credentials.</p>
+                        
+                        <div class="form-group">
+                            <label>SSID to Clone:</label>
+                            <input type="text" id="evil-ssid" placeholder="Target WiFi Name" class="form-control">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Adapter:</label>
+                            <select id="evil-adapter" class="form-control">
+                                <option value="wlan0mon">wlan0mon</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Channel:</label>
+                            <input type="number" id="evil-channel" value="6" min="1" max="14" class="form-control">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Portal Type:</label>
+                            <select id="evil-portal" class="form-control">
+                                <option value="basic">Basic Captive Portal</option>
+                                <option value="advanced">Advanced Portal</option>
+                                <option value="custom">Custom Portal</option>
+                            </select>
+                        </div>
+                        
+                        <div class="info-box">
+                            <p><strong>Note:</strong> Requires hostapd & dnsmasq. Install with: <code>sudo apt install hostapd dnsmasq</code></p>
+                        </div>
+                        
+                        <button id="start-evil" class="btn-attack">Create Evil Twin</button>
+                        <div id="evil-progress" class="progress-container" style="display: none;">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="evil-progress-fill"></div>
+                            </div>
+                            <span id="evil-status">Initializing...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attack Panel 5: WPS Attack -->
+                <div class="attack-panel">
+                    <h2 class="panel-title">🔓 WPS Attack</h2>
+                    <div class="panel-content">
+                        <p>Exploit WPS vulnerability to recover WPA password.</p>
+                        
+                        <div class="form-group">
+                            <label>Target Network:</label>
+                            <select id="wps-network" class="form-control">
+                                <option value="">Select network...</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Adapter:</label>
+                            <select id="wps-adapter" class="form-control">
+                                <option value="wlan0mon">wlan0mon</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Channel:</label>
+                            <input type="number" id="wps-channel" value="6" min="1" max="14" class="form-control">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Method:</label>
+                            <select id="wps-method" class="form-control">
+                                <option value="reaver">Reaver (Pixie Dust)</option>
+                                <option value="bully">Bully</option>
+                            </select>
+                        </div>
+                        
+                        <div class="info-box">
+                            <p><strong>Note:</strong> Most modern routers have WPS disabled or patched.</p>
+                        </div>
+                        
+                        <button id="start-wps" class="btn-attack">Start WPS Attack</button>
+                        <div id="wps-progress" class="progress-container" style="display: none;">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="wps-progress-fill"></div>
+                            </div>
+                            <span id="wps-status">Initializing...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attack Panel 6: Active Attacks -->
+                <div class="attack-panel wide">
+                    <h2 class="panel-title">🎯 Active Attacks Monitor</h2>
+                    <div class="panel-content">
+                        <div class="attacks-list" id="active-attacks">
+                            <div class="no-attacks">
+                                <p>No active attacks</p>
+                            </div>
+                        </div>
+                        
+                        <div class="attack-controls">
+                            <button id="refresh-attacks" class="btn-refresh">🔄 Refresh</button>
+                            <button id="stop-all-attacks" class="btn-stop">⏹ Stop All</button>
+                        </div>
+                        
+                        <div class="attack-stats">
+                            <h3>Attack Statistics</h3>
+                            <div class="stats-grid">
+                                <div class="stat-box">
+                                    <span class="stat-label">Total Attacks</span>
+                                    <span class="stat-value" id="stat-total">0</span>
+                                </div>
+                                <div class="stat-box">
+                                    <span class="stat-label">Successful</span>
+                                    <span class="stat-value success" id="stat-success">0</span>
+                                </div>
+                                <div class="stat-box">
+                                    <span class="stat-label">Failed</span>
+                                    <span class="stat-value failed" id="stat-failed">0</span>
+                                </div>
+                                <div class="stat-box">
+                                    <span class="stat-label">Active</span>
+                                    <span class="stat-value active" id="stat-active">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Status -->
+            <div class="status-panel">
+                <h3>🖥 System Status</h3>
+                <div class="status-info">
+                    <p><strong>Monitor Interface:</strong> <span id="status-monitor">wlan0mon</span></p>
+                    <p><strong>Root Privileges:</strong> <span id="status-root">Checking...</span></p>
+                    <p><strong>Connected Clients:</strong> <span id="status-clients">0</span></p>
+                    <p><strong>Adapter Status:</strong> <span id="status-adapter">Checking...</span></p>
+                </div>
+                <button id="refresh-status" class="btn-small">Refresh Status</button>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>OWAIS-ROOT WiFi Pentesting Framework v2.0 | Educational Purposes Only | REAL MODE</p>
+            <p class="warning">⚠ Use only on networks you own or have permission to test!</p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/js/socket.js"></script>
+    <script src="/static/js/ui.js"></script>
+    <script src="/static/js/attacks.js"></script>
+</body>
+</html>
